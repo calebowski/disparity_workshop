@@ -1,0 +1,78 @@
+---
+title: "Discrete trait data"
+author: "Caleb Scutt (cnscutt1@sheffield.ac.uk)"
+date: "`r Sys.Date()`"
+# bibliography: [references.bib]
+output:
+  html_document: default
+  pdf_document: default
+---
+
+```{r, echo = FALSE}
+library(dispRity)
+library(Claddis)
+```
+
+
+# Discrete data: what is it? 
+
+We have already explored **continuous** data in this workshop (linear measurements and GMM all fall under continuous data). However, it is common, particularly in morphological analyses incorporating fossils, to use **discrete** data.
+
+![Types of morphological data - From @guillerme2020disparities](../figures/figure_data.png)
+
+
+
+## Reading in discrete data
+
+Discrete data
+
+```{r}
+beck_dataset <- ape::read.nexus.data("../data/discrete_matrices/beck_2014_data.nex")
+beck_dataset <- Claddis::read_nexus_matrix("../data/discrete_matrices/beck_2014_data.nex")
+
+class(beck_dataset) ## this should output "list", so we need to convert it to a matrix
+
+beck_matrix <- do.call(rbind, beck_dataset)
+
+```
+
+## Distance matrix
+
+```{r}
+
+metrics <- list(mord = "mord", euclidean = "euclidean", hamming = "hamming")
+
+
+
+beck_distance <- dispRity::char.diff(beck_matrix, 
+                                     method = "mord", ## this can be replaced with distance metric of choice
+                                     by.col = FALSE ## our taxa are rows so we set this to `FALSE`
+                                    )
+plot.char.diff(beck_distance)
+
+```
+
+
+## PCoA
+
+```{r}
+
+beck_pcoa <- stats::cmdscale(beck_distance,
+                             k = ncol(beck_distance) - 2, ## last dimension is removed because it is a zero eigenvalue
+                             add = TRUE,
+                             eig = TRUE 
+                            )
+
+
+
+
+
+
+
+```
+
+
+
+
+
+*This gitbook is inspired from morphological traits from Guillerme*
