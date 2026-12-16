@@ -62,14 +62,88 @@ beck_pcoa <- stats::cmdscale(beck_distance,
                              add = TRUE,
                              eig = TRUE 
                             )
+```
 
 
+## Making Your Own Metrics
+
+In built dispRity metrics are great and versatile but they can't (yet) do everything. In some cases, you might want to create your own dispRity metrics which are tailored to your research question. For example, for his(my?)  Phd, Joe (I?) wanted to study the contribution of migrant birds to ecological trait space. To do this He wanted to look at how unique and isolated residents and migrants were in trait space to ultimately assess their functional contributions.
+
+He came up with some metrics that could assess this in different ways. Here are two, a group level metric (dimension-level 1) that returns disparity as a single value for each group, and a species-level metric that returns disparity as distribution (dimension-level 2) for each group.
 
 
+*a) a group-level metric*
 
+He first wanted to see how nested migrants and residents were e.g. are they just complete subsets of one another or do they occupy unique parts of traitspace
+To do this the used the 'quantile' function to define the 95% bounds of each group and then calculated their overlap as a proportion
 
+ *Step 1: Devise function*
+
+```{r}
+
+quantile.nestedness <- function(matrix, matrix2, probs = c(0.025, 0.975)) { 
+  q1 <- apply(matrix, 2, quantile, probs = probs) # get quantiles of matrix 1
+  q2 <- apply(matrix2, 2, quantile, probs = probs) # get quantiles of matrix 2
+  intersect <- pmax(0, pmin(q1[2, ], q2[2, ]) - pmax(q1[1, ], q2[1, ])) # calculate the intersection of both matrices based on their bounds
+  span <- q1[2, ] - q1[1, ] #calculate the span of group 1
+
+  return(mean(intersect / span)) #get proportional nestedness of group 2 relative to group 1, averaged across all dimensions of a multidimensional trait space
+}
 
 ```
+
+*Step 2: Test function*
+
+we can then test that the metric works as expected
+
+
+```{r}
+
+make.metric(quantile.nestedness) 
+
+```
+
+In this case we can see that the function returns a single value and its calculated between.groups (i.e. migrant vs resident group)
+
+
+*Step 3: Define how you want to apply the function*
+
+In this case we want to apply this metric to test two things:
+
+- The nestedness of migrants compared to residents
+- The nestedness of residents compared to migrants
+
+so we first load the PCA matrix. We then define our subsets using custom.subsets, and finally we specify the comparisons we want to make using between.groups, followed by a list of groups to compare and the direction of comparison.
+
+
+```{r}
+
+#load dummy 2 dimensional trait space
+trait_mat<- readRDS("../data/disp_workshop_make.metric_mat.rds")
+
+
+# create random scenario where migrants are nested inside residents and get indexes of each group as list
+nested_groups<- list("resident" = which(trait_mat[,1] >-3 & trait_mat[,1] <3 & trait_mat[,2] >-3 & trait_mat[,2] <3), "migrant" = which(trait_mat[,1] >-2 & trait_mat[,1] <2 & trait_mat[,2] >-2 & trait_mat[,2] <2))
+
+#create subsets (migrants vs residents)
+mig_groups<- custom.subsets(trait_mat, group = nested_groups)
+
+#calculate disparity, specifying metric and comparisons
+disp<- dispRity(mig_groups, metric = quantile.nestedness, between.groups = list(c("resident", "migrant"), c("migrant", "resident")))
+
+#get result
+summary(disp) 
+
+```
+
+As expected, migrants are completely nested in residents (nestedness = 1). Residents are not, but they are still quite nested (nestedness = 0.76). So we can suggest that migrants do not contribute unique traits compared to residents in this scenario.
+
+
+
+**b) a species-level metric** #@@@JK:CS<- probably won't have time for this?
+
+
+
 
 
 
