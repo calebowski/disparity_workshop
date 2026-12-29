@@ -28,7 +28,7 @@ Discrete data
 
 ```{r}
 beck_dataset <- ape::read.nexus.data("../data/discrete_matrices/beck_2014_data.nex")
-beck_dataset <- Claddis::read_nexus_matrix("../data/discrete_matrices/beck_2014_data.nex")
+# beck_dataset <- Claddis::read_nexus_matrix("../data/discrete_matrices/beck_2014_data.nex")
 
 class(beck_dataset) ## this should output "list", so we need to convert it to a matrix
 
@@ -41,8 +41,6 @@ beck_matrix <- do.call(rbind, beck_dataset)
 ```{r}
 
 metrics <- list(mord = "mord", euclidean = "euclidean", hamming = "hamming")
-
-
 
 beck_distance <- dispRity::char.diff(beck_matrix, 
                                      method = "mord", ## this can be replaced with distance metric of choice
@@ -62,6 +60,22 @@ beck_pcoa <- stats::cmdscale(beck_distance,
                              add = TRUE,
                              eig = TRUE 
                             )
+
+
+                            
+```
+
+
+
+## Disparity metrics
+
+```{r}
+
+if(!require(devtools)) install.packages("devtools")
+devtools::install_github("TGuillerme/moms")
+
+## Running the App (from the root of the repository, i.e. <some_path_in_my_machine>/moms/:
+shiny::runGitHub("moms", "TGuillerme")
 ```
 
 
