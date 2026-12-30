@@ -21,7 +21,6 @@ We have already explored **continuous** data in this workshop (linear measuremen
 ![Types of morphological data - From @guillerme2020disparities](../figures/figure_data.png)
 
 
-
 ## Reading in discrete data
 
 Discrete data
@@ -35,6 +34,7 @@ class(beck_dataset) ## this should output "list", so we need to convert it to a 
 beck_matrix <- do.call(rbind, beck_dataset)
 
 ```
+
 
 ## Distance matrix
 
@@ -61,21 +61,71 @@ beck_pcoa <- stats::cmdscale(beck_distance,
                              eig = TRUE 
                             )
 
+eig <- beck_pcoa$eig
+eig <- eig[eig > 0] ## removes the last 2 dimensions with negative eigenvalues
+percent <- 100 * eig / sum(eig)
 
-                            
+# Scree plot and cumulative variance of PCA
+par(mfrow = c(1, 2))
+
+barplot(percent,
+        names.arg = seq_along(percent),
+        xlab = "PCoA axis",
+        ylab = "Variance explained (%)",
+        main = "Variance by axis")
+
+plot(seq_along(percent), cumsum(percent),
+     type = "b", ylim = c(0, 100),
+     xlab = "Number of PCoA axes",
+     ylab = "Cumulative variance explained (%)",
+     main = "Cumulative variance")
+
+dev.off()
+write.csv(beck_pcoa$points, "../data/beck_pcoa.csv")
+
+
+# pca_points <- beck_pcoa$points
+
+
+
 ```
-
 
 
 ## Disparity metrics
 
+Choose your metric here
+
 ```{r}
 
-if(!require(devtools)) install.packages("devtools")
-devtools::install_github("TGuillerme/moms")
+if(!require(shiny)) install.packages("shiny")
+# devtools::install_github("TGuillerme/moms")
 
-## Running the App (from the root of the repository, i.e. <some_path_in_my_machine>/moms/:
+## Run shiny app
 shiny::runGitHub("moms", "TGuillerme")
+```
+
+
+## Read in tree
+
+```{r}
+beck_tree <- ape::read.tree("../data/trees/beck_2014.tre")
+
+plot(beck_tree); axisPhylo() ## let's take a look at the tree
+
+# fadlad <- read.csv("../data/FADLAD/") ## this fadlad needs fixing
+
+```
+
+## Using custom subsets
+
+```{r}
+
+
+
+test <- custom.subsets(pca_points, group = beck_tree)
+
+
+
 ```
 
 
