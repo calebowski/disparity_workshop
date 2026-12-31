@@ -67,15 +67,16 @@ beck_pcoa <- stats::cmdscale(beck_distance,
 
 ## Making Your Own Metrics
 
-In built dispRity metrics are great and versatile but they can't (yet) do everything. In some cases, you might want to create your own dispRity metrics which are tailored to your research question. For example, for his(my?)  Phd, Joe (I?) wanted to study the contribution of migrant birds to ecological trait space. To do this He wanted to look at how unique and isolated residents and migrants were in trait space to ultimately assess their functional contributions.
+In built dispRity metrics are great and versatile but they can't (yet) do everything. In some cases, you might want to create your own dispRity metrics which are tailored to your research question. For example, for my  Phd, I wanted to study the contribution of migrant birds to ecological trait space. To do this I decided to look at how unique and isolated residents and migrants are in trait space to ultimately assess their functional contributions.
 
-He came up with some metrics that could assess this in different ways. Here are two, a group level metric (dimension-level 1) that returns disparity as a single value for each group, and a species-level metric that returns disparity as distribution (dimension-level 2) for each group.
+I came up with some metrics that could assess this in different ways. Here is one interesting one that I have called 'quantile nestedness' It is a group level metric (dimension-level 1) that returns disparity as a single value for each group, relative to the other group.
 
 
-*a) a group-level metric*
+*The metric*:
 
-He first wanted to see how nested migrants and residents were e.g. are they just complete subsets of one another or do they occupy unique parts of traitspace
-To do this the used the 'quantile' function to define the 95% bounds of each group and then calculated their overlap as a proportion
+This metric measures the 'nestedness'of a group relative to another group. In this case the two groups are migrants and residents, so it tests whether
+migrants and residents occupy any unique parts of the trait space or whether on group is just a complete subset of the other.
+To do this I have used the 'quantile' function to define the 95% bounds of each group and then calculate their overlap as a proportion.
 
  *Step 1: Devise function*
 
@@ -87,7 +88,7 @@ quantile.nestedness <- function(matrix, matrix2, probs = c(0.025, 0.975)) {
   intersect <- pmax(0, pmin(q1[2, ], q2[2, ]) - pmax(q1[1, ], q2[1, ])) # calculate the intersection of both matrices based on their bounds
   span <- q1[2, ] - q1[1, ] #calculate the span of group 1
 
-  return(mean(intersect / span)) #get proportional nestedness of group 2 relative to group 1, averaged across all dimensions of a multidimensional trait space
+  return(mean(intersect / span)) #get proportional nestedness of group 1 relative to group 2, averaged across all dimensions of a multidimensional trait space
 }
 
 ```
@@ -119,13 +120,13 @@ so we first load the PCA matrix. We then define our subsets using custom.subsets
 ```{r}
 
 #load dummy 2 dimensional trait space
-trait_mat<- readRDS("../data/disp_workshop_make.metric_mat.rds")
+trait_mat<- readRDS("data/Make metrics/disp_workshop_make.metric_mat.rds")
 
 
 # create random scenario where migrants are nested inside residents and get indexes of each group as list
 nested_groups<- list("resident" = which(trait_mat[,1] >-3 & trait_mat[,1] <3 & trait_mat[,2] >-3 & trait_mat[,2] <3), "migrant" = which(trait_mat[,1] >-2 & trait_mat[,1] <2 & trait_mat[,2] >-2 & trait_mat[,2] <2))
 
-#create subsets (migrants vs residents)
+#create subsets (migrants vs residents) from list above
 mig_groups<- custom.subsets(trait_mat, group = nested_groups)
 
 #calculate disparity, specifying metric and comparisons
@@ -137,13 +138,6 @@ summary(disp)
 ```
 
 As expected, migrants are completely nested in residents (nestedness = 1). Residents are not, but they are still quite nested (nestedness = 0.76). So we can suggest that migrants do not contribute unique traits compared to residents in this scenario.
-
-
-
-**b) a species-level metric** #@@@JK:CS<- probably won't have time for this?
-
-
-
 
 
 
